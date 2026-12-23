@@ -141,14 +141,14 @@ var b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256
 k=await crypto.subtle.importKey('raw',b,'HKDF',false,['deriveBits']);
 var h=function(i){return crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(0),info:te.encode(i)},k,256)};
 var id=Array.from(new Uint8Array(await h('id')).slice(0,16),function(x){return x.toString(16).padStart(2,'0')}).join(''),key=new Uint8Array(await h('key'));
-var r;try{r=await fetch('a/'+id)}catch(e){throw new Error('net')}if(r.status===404)return null;if(!r.ok)throw new Error('net');return {id:id,key:key}}
+var r;try{r=await fetch('a/'+id,{cache:'no-cache'})}catch(e){throw new Error('net')}if(r.status===404)return null;if(!r.ok)throw new Error('net');return {id:id,key:key}}
 async function go(){busy=true;ci.readOnly=true;say('Checking…');tk.classList.add('chk');var a=null,er=false;
 try{a=(await Promise.all([unlock(norm()),wait(500)]))[0];if(a)await load(a)}catch(e){er=true}
 tk.classList.remove('chk');
 if(er||!a){say(er?'The photos didn’t load. Check your connection and try again.':'That code didn’t work. Check it and try again.','er');tk.classList.add('bad');await wait(600);tk.classList.remove('bad');busy=false;ci.readOnly=false;ci.select();return}
 say('Access granted','ok');ci.blur();await wait(450);await reveal();enter()}
 async function use(raw){KEY=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])}
-async function get(id,prog){var r;for(var n=0;;n++){try{r=await fetch((id.length>20?'a/':(M&&M.base||'')+'v/')+id);if(!r.ok)throw 0;break}catch(e){if(n>2)throw new Error('net');await wait(500*(n+1))}}
+async function get(id,prog){var r;for(var n=0;;n++){try{r=await fetch((id.length>20?'a/':(M&&M.base||'')+'v/')+id,id.length>20?{cache:'no-cache'}:{});if(!r.ok)throw 0;break}catch(e){if(n>2)throw new Error('net');await wait(500*(n+1))}}
 var buf;if(prog&&r.body){var rd=r.body.getReader(),ch=[],l=0,x;while(!(x=await rd.read()).done){ch.push(x.value);l+=x.value.length;prog(l)}buf=new Uint8Array(await new Blob(ch).arrayBuffer())}else buf=new Uint8Array(await r.arrayBuffer());
 return crypto.subtle.decrypt({name:'AES-GCM',iv:buf.subarray(0,12)},KEY,buf.subarray(12))}
 var U={};function url(id){return U[id]||(U[id]=get(id).then(function(b){return URL.createObjectURL(new Blob([b],{type:'image/webp'}))}).catch(function(e){delete U[id];throw e}))}
