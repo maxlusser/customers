@@ -254,10 +254,8 @@ document.addEventListener('keydown',function(e){if(!lb.classList.contains('on'))
 if(e.key==='Tab'){var f=[].slice.call(lb.querySelectorAll('button')),k=f.indexOf(document.activeElement);e.preventDefault();f[(k+(e.shiftKey?-1:1)+f.length)%f.length].focus()}});
 
 
-/* stay open while this tab is open */
 /* the code is never remembered: every visit, refresh or press of Back starts at the code screen */
 addEventListener('pageshow',function(e){if(e.persisted)location.reload()});try{sessionStorage.removeItem('cust')}catch(e){}
-/* the code is never remembered: every visit, refresh or press of Back starts at the code screen */
 })();
 </script>
 </body>
